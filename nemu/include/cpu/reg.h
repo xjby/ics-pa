@@ -15,25 +15,23 @@ enum { R_AL, R_CL, R_DL, R_BL, R_AH, R_CH, R_DH, R_BH };
  */
 
 typedef struct {
-  union {
-    struct {
+  struct {
+    union {
       uint32_t _32;
       uint16_t _16;
-      uint8_t _8[2];
-    } gpr[8]; 
-
-    struct {
-      rtlreg_t _32_0, _16_0_0, _8_0_0, _8_0_1;
-      rtlreg_t _32_1, _16_1_0, _8_1_0, _8_1_1;
-      rtlreg_t _32_2, _16_2_0, _8_2_0, _8_2_1;
-      rtlreg_t _32_3, _16_3_0, _8_3_0, _8_3_1;
-      rtlreg_t _32_4, _16_4_0, _8_4_0, _8_4_1;
-      rtlreg_t _32_5, _16_5_0, _8_5_0, _8_5_1;
-      rtlreg_t _32_6, _16_6_0, _8_6_0, _8_6_1;
-      rtlreg_t _32_7, _16_7_0, _8_7_0, _8_7_1;
+      struct {
+        uint8_t _8_low;
+        uint8_t _8_high;
+      };
+      uint8_t _8[2]; 
     };
-  };
+  } gpr[8];
 
+  /* Do NOT change the order of the GPRs' definitions. */
+
+  /* In NEMU, rtlreg_t is exactly uint32_t. This makes RTL instructions
+   * in PA2 able to directly access these registers.
+   */
   rtlreg_t eax, ecx, edx, ebx, esp, ebp, esi, edi;
 
   vaddr_t eip;
