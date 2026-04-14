@@ -38,6 +38,56 @@ static int cmd_q(char *args) {
 
 static int cmd_help(char *args);
 
+static int cmd_si(char *args) {
+  int n = 1;
+  if (args != NULL) {
+    n = atoi(args);
+  }
+  cpu_exec(n);
+  return 0;
+}
+
+static int cmd_info(char *args) {
+  if (args == NULL || strcmp(args, "r") != 0) {
+    printf("Usage: info r\n");
+    return 0;
+  }
+  printf("eax: 0x%08x\n", cpu.eax);
+  printf("ecx: 0x%08x\n", cpu.ecx);
+  printf("edx: 0x%08x\n", cpu.edx);
+  printf("ebx: 0x%08x\n", cpu.ebx);
+  printf("esp: 0x%08x\n", cpu.esp);
+  printf("ebp: 0x%08x\n", cpu.ebp);
+  printf("esi: 0x%08x\n", cpu.esi);
+  printf("edi: 0x%08x\n", cpu.edi);
+  printf("eip: 0x%08x\n", cpu.eip);
+  return 0;
+}
+
+static int cmd_x(char *args) {
+  if (args == NULL) {
+    printf("Usage: x N addr\n");
+    return 0;
+  }
+  char *arg1 = strtok(args, " ");
+  char *arg2 = strtok(NULL, " ");
+  if (arg2 == NULL) {
+    printf("Usage: x N addr\n");
+    return 0;
+  }
+  int n = atoi(arg1);
+  bool success;
+  uint32_t addr = expr(arg2, &success);
+  for (int i = 0; i < n; i++) {
+    if (i % 4 == 0)
+      printf("\n0x%08x:", addr + i * 4);
+    uint32_t data = vaddr_read(addr + i * 4, 4);
+    printf(" %08x", data);
+  }
+  printf("\n");
+  return 0;
+}
+
 static struct {
   char *name;
   char *description;
@@ -46,6 +96,9 @@ static struct {
   { "help", "Display informations about all supported commands", cmd_help },
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
+  { "si", "Step N instructions", cmd_si },
+  { "info", "Print registers (info r)", cmd_info },
+  { "x", "Examine memory (x N EXPR)", cmd_x },
 
   /* TODO: Add more commands */
 
