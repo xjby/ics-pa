@@ -5,7 +5,39 @@
  */
 #include <sys/types.h>
 #include <regex.h>
+bool check(int p,int q)
+{
+if(tokens[p].type!='('||tokens[q].type!=')')
+return false;
+int cnt=0;
+for(int i=p;i<=q;i++)
+{
+if(tokens[i].type=='(')cnt++;
+if(tokens[i].type==')')cnt--;
+if(cnt==0&&i<q)return false;
+}
+return cnt==0;
+}
 
+
+eval(p, q)
+{
+  if (p > q) {
+   
+  }
+  else if (p == q) {
+    
+  }
+  else if () {
+    return eval(p+1, q-1)
+  }
+  else {
+    
+    val1 = eval(p, op-1)
+    val2 = eval(op+1, q)
+    
+  }
+}
 enum {
   TK_NOTYPE = 256, TK_EQ,//==
 TK_NE,// !=
@@ -15,7 +47,7 @@ TK_LT,// <
 TK_GT,// >
 TK_LE,// <=
 TK_GE,// >=
-TK_NUM//数字
+TK_NUM//num
   /* TODO: Add more token types */
 
 };
@@ -32,9 +64,9 @@ static struct rule {
   {" +", TK_NOTYPE},    // spaces
   {"\\+", '+'},         // plus
   {"==", TK_EQ},         // equal
- {" +", TK_NOTYPE},  // 空格
-  {"0x[0-9a-fA-F]+", TK_NUM}, // 十六进制数字
-  {"[0-9]+", TK_NUM},    // 十进制数字
+ {" +", TK_NOTYPE},  // kong
+  {"0x[0-9a-fA-F]+", TK_NUM}, // 16
+  {"[0-9]+", TK_NUM},    // 10
   {"\\+", '+'},     // +
   {"-", '-'},      // -
   {"\\*", '*'},      // *
