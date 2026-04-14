@@ -18,7 +18,34 @@ if(cnt==0&&i<q)return false;
 }
 return cnt==0;
 }
-
+int find(int p,int q)
+{
+int pos=-1,minpri=100,cnt=0;
+for(int i=p;i<=q;i++)
+{
+int t=tokens[i].type;
+if(t=='(')cnt++;
+if(t==')')cnt--;
+if(cnt!=0)continue;
+int pri;
+switch(t)
+{
+case TK_OR: pri=1; break;
+case TK_AND: pri=2; break;
+case TK_EQ: case TK_NE: pri=3; break;
+case TK_LT:case TK_GT:case TK_LE:case TK_GE: pri=4; break;
+case '+':case '-': pri=5; break;
+case '*':case '/': pri=6; break;
+default: continue;
+}
+if(pri<=minpri)
+{
+minpri=pri;
+pos=i;
+}
+}
+return pso;
+}
 
 eval(p, q)
 {
