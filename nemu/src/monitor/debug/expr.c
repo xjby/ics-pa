@@ -7,7 +7,7 @@
 #include <regex.h>
 
 enum {
-  TK_NOTYPE = 256, TK_EQ//==
+  TK_NOTYPE = 256, TK_EQ,//==
 TK_NE,// !=
 TK_AND,// &&
 TK_OR,// ||
@@ -31,26 +31,25 @@ static struct rule {
 
   {" +", TK_NOTYPE},    // spaces
   {"\\+", '+'},         // plus
-  {"==", TK_EQ}         // equal
- {" +", TK_NOTYPE},                // 空格
-  {"0x[0-9a-fA-F]+", TK_NUM},      ` // 十六进制数字
-  {"[0-9]+", TK_NUM},               // 十进制数字
-  {"\\+", '+'},                     // +
-  {"-", '-'},                       // -
-  {"\\*", '*'},                     // *
-  {"/", '/'},                       // /
-  {"\\(", '('},                     // (
-  {"\\)", ')'},                     // )
-  {"==", TK_EQ},                    // ==
-  {"!=", TK_NE},                    // !=
-  {"&&", TK_AND},                   // &&
-  {"\\|\\|", TK_OR},                // ||
-  {"<=", TK_LE},                    // <=
-  {">=", TK_GE},                    // >=
-  {"<", TK_LT},                     // <
-  {">", TK_GT},                     // >
+  {"==", TK_EQ},         // equal
+ {" +", TK_NOTYPE},  // 空格
+  {"0x[0-9a-fA-F]+", TK_NUM}, // 十六进制数字
+  {"[0-9]+", TK_NUM},    // 十进制数字
+  {"\\+", '+'},     // +
+  {"-", '-'},      // -
+  {"\\*", '*'},      // *
+  {"/", '/'},     // /
+  {"\\(", '('},      // (
+  {"\\)", ')'},   // )
+  {"==", TK_EQ},    // ==
+  {"!=", TK_NE},   // !=
+  {"&&", TK_AND},   // &&
+  {"\\|\\|", TK_OR},    // ||
+  {"<=", TK_LE},  // <=
+  {">=", TK_GE},  // >=
+  {"<", TK_LT}, // <
+  {">", TK_GT},  // >
 
-{
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -106,9 +105,14 @@ static bool make_token(char *e) {
          */
 
         switch (rules[i].token_type) {
-case TK_NOTYPE;
+case TK_NOTYPE:
 break;
-          default: TODO();
+default:
+tokens[nr_token].type=rules[i].token_type;
+strncpy(tokens[nr_token].str,substr_start,substr_len);
+tokens[nr_token].str[substr_len]='\0';
+nr_token++;
+break;
         }
 
         break;
