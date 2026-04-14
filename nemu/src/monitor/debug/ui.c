@@ -87,7 +87,23 @@ static int cmd_x(char *args) {
   printf("\n");
   return 0;
 }
+static int cmd_p(char *args) {
+  if (args == NULL) {
+    printf("Usage: p EXPR\n");
+    return 0;
+  }
 
+  bool success;
+  uint32_t result = expr(args, &success);
+
+  if (success) {
+printf("%u (0x%08x)\n", result, result);
+  } else {
+    printf("Bad expression\n");
+  }
+
+  return 0;
+}
 static struct {
   char *name;
   char *description;
@@ -101,11 +117,12 @@ static struct {
   { "x", "Examine memory (x N EXPR)", cmd_x },
 
   /* TODO: Add more commands */
+  { "p",    "Calculate expression", cmd_p },
+  { "print","Calculate expression", cmd_p },
 
 };
 
 #define NR_CMD (sizeof(cmd_table) / sizeof(cmd_table[0]))
-
 static int cmd_help(char *args) {
   /* extract the first argument */
   char *arg = strtok(NULL, " ");
