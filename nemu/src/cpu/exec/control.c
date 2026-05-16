@@ -30,7 +30,6 @@ make_EHelper(call) {
 
   print_asm("call %s", id_dest->str);
 }
-
 make_EHelper(ret) {
   TODO();
 
