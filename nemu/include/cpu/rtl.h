@@ -113,10 +113,10 @@ static inline void rtl_sr(int r, int width, const rtlreg_t* src1) {
 
 #define make_rtl_setget_eflags(f) \
   static inline void concat(rtl_set_, f) (const rtlreg_t* src) { \
-    TODO(); \
+    cpu.eflags.f = (*src & 1); \
   } \
   static inline void concat(rtl_get_, f) (rtlreg_t* dest) { \
-    TODO(); \
+    *dest = cpu.eflags.f; \
   }
 
 make_rtl_setget_eflags(CF)
@@ -171,15 +171,15 @@ static inline void rtl_msb(rtlreg_t* dest, const rtlreg_t* src1, int width) {
 }
 
 static inline void rtl_update_ZF(const rtlreg_t* result, int width) {
-     uint32_t mask = (~0u >> (32 - width * 8));
-
-     cpu.eflags.ZF = ((*result & mask) == 0);
-   }
-
-static inline void rtl_update_SF(const rtlreg_t* result, int width) {
-  cpu.eflags.SF = ((*result >> (width * 8 - 1)) & 1);
+  uint32_t mask = (~0u >> (32 - width * 8));
+  t0 = ((*result & mask) == 0);
+  rtl_set_ZF(&t0);
 }
 
+static inline void rtl_update_SF(const rtlreg_t* result, int width) {
+  t0 = ((*result >> (width * 8 - 1)) & 1);
+  rtl_set_SF(&t0);
+}
 static inline void rtl_update_ZFSF(const rtlreg_t* result, int width) {
   rtl_update_ZF(result, width);
   rtl_update_SF(result, width);
