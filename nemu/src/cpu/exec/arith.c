@@ -23,20 +23,18 @@ make_EHelper(sub) {
   print_asm_template2(sub);
 }
 make_EHelper(cmp) {
-  rtl_sub(&t0, &id_dest->val, &id_src->val);
-  if (id_dest->val == id_src->val) {
-    cpu.eflags.ZF = 1;  
-  } else {
-    cpu.eflags.ZF = 0;
-  }
-  if ((int32_t)t0 < 0) {
-    cpu.eflags.SF = 1;
-  } else {
-    cpu.eflags.SF = 0;
-  }
+     rtl_sub(&t0, &id_dest->val, &id_src->val);
+     if (t0 == 0) {
+       t1 = 1;
+       rtl_set_ZF(&t1);
+     } else {
+       t1 = 0;
+       rtl_set_ZF(&t1);
+     }
+     rtl_update_ZFSF(&t0, id_dest->width);
 
-  print_asm_template2(cmp);
-}
+     print_asm_template2(cmp);
+   }
 
 make_EHelper(inc) {
   TODO();
