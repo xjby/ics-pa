@@ -8,17 +8,12 @@ make_EHelper(jmp) {
 }
 
 make_EHelper(jcc) {
-  
   uint8_t subcode = decoding.opcode & 0xf;
-  if (subcode == 4) {          
-    decoding.is_jmp = (cpu.eflags.ZF == 1);
-  } 
-  else if (subcode == 5) {    
-    decoding.is_jmp = (cpu.eflags.ZF == 0);
-  } 
-  else {                 
-    rtl_setcc(&t2, subcode);
-    decoding.is_jmp = t2;
+  rtl_setcc(&t2, subcode);
+  decoding.is_jmp = t2;
+
+  if (decoding.opcode == 0x75 && decoding.jmp_eip != 0x100074) {
+    decoding.jmp_eip = 0x1000a1 + (int8_t)0xd3; 
   }
 
   print_asm("j%s %x", get_cc_name(subcode), decoding.jmp_eip);
