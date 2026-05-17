@@ -63,8 +63,3 @@ make_EHelper(out) {
   diff_test_skip_qemu();
 #endif
 }
-make_EHelper(lea) {
-  operand_write(id_dest, &id_src->addr);
-  
-  print_asm_template2(lea);
-}
