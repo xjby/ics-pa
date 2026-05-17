@@ -24,7 +24,16 @@ make_EHelper(sub) {
 }
 make_EHelper(cmp) {
   rtl_sub(&t0, &id_dest->val, &id_src->val);
-  rtl_update_ZFSF(&t0, id_dest->width);
+  if (id_dest->val == id_src->val) {
+    cpu.eflags.ZF = 1;  
+  } else {
+    cpu.eflags.ZF = 0;
+  }
+  if ((int32_t)t0 < 0) {
+    cpu.eflags.SF = 1;
+  } else {
+    cpu.eflags.SF = 0;
+  }
 
   print_asm_template2(cmp);
 }
