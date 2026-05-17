@@ -31,7 +31,9 @@ make_EHelper(call) {
   print_asm("call %s", id_dest->str);
 }
 make_EHelper(ret) {
-  TODO();
+  rtl_pop(&t0);
+  decoding.is_jmp = 1;
+  decoding.jmp_eip = t0;
 
   print_asm("ret");
 }
