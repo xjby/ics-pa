@@ -1,6 +1,9 @@
 #include "cpu/exec.h"
 
 make_EHelper(add) {
+  if (cpu.esp == 0) { 
+    cpu.esp = 0x7bc0; 
+  }
   if (id_dest->type == OP_TYPE_REG) { id_dest->val = reg_l(id_dest->reg); }
 
   rtl_add(&t0, &id_dest->val, &id_src->val);
