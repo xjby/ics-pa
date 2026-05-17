@@ -13,6 +13,7 @@ make_EHelper(nop);
 make_EHelper(cmp);
 make_EHelper(setcc);
 make_EHelper(movzx);
+make_EHelper(test);
 typedef struct {
   DHelper decode;
   EHelper execute;
