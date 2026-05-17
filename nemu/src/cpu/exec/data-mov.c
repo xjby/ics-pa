@@ -10,7 +10,8 @@ make_EHelper(push) {
   print_asm_template1(push);
 }
 make_EHelper(pop) {
-  TODO();
+  rtl_pop(&t0);
+  operand_write(id_dest, &t0);
 
   print_asm_template1(pop);
 }
