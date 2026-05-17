@@ -1,9 +1,8 @@
 #include "cpu/exec.h"
 
 make_EHelper(add) {
- if (id_dest->type == OP_TYPE_REG && id_dest->val == 0) {
-    id_dest->val = reg_l(id_dest->reg);
-  }
+  if (id_dest->type == OP_TYPE_REG) { id_dest->val = reg_l(id_dest->reg); }
+
   rtl_add(&t0, &id_dest->val, &id_src->val);
   rtl_update_ZFSF(&t0, id_dest->width);
   rtl_slt(&t1, &t0, &id_dest->val);
@@ -26,17 +25,10 @@ make_EHelper(sub) {
   print_asm_template2(sub);
 }
 make_EHelper(cmp) {
-     rtl_sub(&t0, &id_dest->val, &id_src->val);
-     if (t0 == 0) {
-       t1 = 1;
-       rtl_set_ZF(&t1);
-     } else {
-       t1 = 0;
-       rtl_set_ZF(&t1);
-     }
-     rtl_update_ZFSF(&t0, id_dest->width);
+  rtl_sub(&t0, &id_dest->val, &id_src->val);
+  rtl_update_ZFSF(&t0, id_dest->width);
 
-     print_asm_template2(cmp);
+  print_asm_template2(cmp);
    }
 
 make_EHelper(inc) {
