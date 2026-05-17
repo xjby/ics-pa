@@ -1,9 +1,17 @@
 #include "cpu/exec.h"
 
 make_EHelper(add) {
-  TODO();
+  rtl_add(&t0, &id_dest->val, &id_src->val);
+  rtl_update_ZFSF(&t0, id_dest->width);
+  rtl_slt(&t1, &t0, &id_dest->val);
+  rtl_set_CF(&t1);
+  rtl_xor(&t1, &id_dest->val, &t0);
+  rtl_xor(&t2, &id_src->val, &t0);
+  rtl_and(&t1, &t1, &t2);
+  rtl_shri(&t1, &t1, id_dest->width * 8 - 1);
+  rtl_set_OF(&t1);
 
-  print_asm_template2(add);
+  operand_write(id_dest, &t0);
 }
 
 make_EHelper(sub) {
