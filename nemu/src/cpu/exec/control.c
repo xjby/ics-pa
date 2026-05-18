@@ -8,9 +8,14 @@ make_EHelper(jmp) {
 }
 
 make_EHelper(jcc) {
- uint8_t subcode = decoding.opcode & 0xf;
+  uint8_t subcode = decoding.opcode & 0xf;
   rtl_setcc(&t2, subcode);
-  decoding.is_jmp = t2;
+  if (t2) {
+    decoding.is_jmp = 1;
+    decoding.jmp_eip = *eip + id_dest->simm; 
+  } else {
+    decoding.is_jmp = 0;
+  }
 
   print_asm("j%s %x", get_cc_name(subcode), decoding.jmp_eip);
 }
