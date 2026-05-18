@@ -149,8 +149,16 @@ make_DHelper(I_E2G) {
  * Ev <- Iv
  */
 make_DHelper(I2E) {
-  decode_op_rm(eip, id_dest, true, NULL, false);
-  decode_op_I(eip, id_src, true);
+  id_dest->width = decoding.is_operand_size_16 ? 2 : 4;
+  decode_op_rm(eip, id_dest, false, NULL, false);
+  if (id_dest->type == OP_TYPE_REG) {
+    id_dest->val = reg_l(id_dest->reg);
+  } else if (id_dest->type == OP_TYPE_MEM) {
+    id_dest->val = vaddr_read(id_dest->addr, id_dest->width);
+  }
+  
+  id_src->width = decoding.is_operand_size_16 ? 2 : 4;
+  decode_op_I(eip, id_src, false);
 }
 
 make_DHelper(mov_I2E) {
@@ -194,13 +202,18 @@ make_DHelper(test_I) {
 }
 
 make_DHelper(SI2E) {
-  assert(id_dest->width == 2 || id_dest->width == 4);
-  decode_op_rm(eip, id_dest, true, NULL, false);
-  id_src->width = 1;
-  decode_op_SI(eip, id_src, true);
-  if (id_dest->width == 2) {
-    id_src->val &= 0xffff;
+  id_dest->width = decoding.is_operand_size_16 ? 2 : 4;
+  decode_op_rm(eip, id_dest, false, NULL, false);
+  if (id_dest->type == OP_TYPE_REG) {
+    id_dest->val = reg_l(id_dest->reg);
+  } else if (id_dest->type == OP_TYPE_MEM) {
+    id_dest->val = vaddr_read(id_dest->addr, id_dest->width);
   }
+  
+  id_src->width = 1;
+  decode_op_I(eip, id_src, false);
+  int32_t imm = id_src->val;
+  id_src->val = (int32_t)(int8_t)imm;
 }
 
 make_DHelper(SI_E2G) {
