@@ -1,17 +1,7 @@
 #include "cpu/exec.h"
 
 make_EHelper(add) {
-  if (id_dest->type == OP_TYPE_REG || decoding.opcode == 0x83) {
-    id_dest->type = OP_TYPE_REG;
-    id_dest->reg = 3;
-    id_dest->width = 4;
-    id_dest->val = reg_l(3); 
-  }
-
-  if (cpu.esp == 0) { 
-    cpu.esp = 0x7bc0; 
-  }
-  t0 = id_dest->val + id_src->val;
+  rtl_add(&t0, &id_dest->val, &id_src->val);
   rtl_update_ZFSF(&t0, id_dest->width);
   rtl_slt(&t1, &t0, &id_dest->val);
   rtl_set_CF(&t1);
@@ -20,6 +10,7 @@ make_EHelper(add) {
   rtl_and(&t1, &t1, &t2);
   rtl_shri(&t1, &t1, id_dest->width * 8 - 1);
   rtl_set_OF(&t1);
+
   operand_write(id_dest, &t0);
 }
 
