@@ -5,8 +5,7 @@ make_EHelper(add) {
     cpu.esp = 0x7bc0; 
   }
   if (id_dest->type == OP_TYPE_REG) { id_dest->val = reg_l(id_dest->reg); }
-
-  rtl_add(&t0, &id_dest->val, &id_src->val);
+  t0 = id_dest->val + id_src->val;
   rtl_update_ZFSF(&t0, id_dest->width);
   rtl_slt(&t1, &t0, &id_dest->val);
   rtl_set_CF(&t1);
