@@ -7,12 +7,49 @@ make_EHelper(jmp) {
   print_asm("jmp %x", decoding.jmp_eip);
 }
 
-make_EHelper(jcc) {
-  uint8_t subcode = decoding.opcode & 0xf;
-  rtl_setcc(&t2, subcode);
-  decoding.is_jmp = t2;
 
-  print_asm("j%s %x", get_cc_name(subcode), decoding.jmp_eip);
+make_EHelper(jcc) {
+  uint32_t cc = decoding.opcode & 0xf;
+  bool b_jcc_cond = false;
+  switch (cc) {
+    case 0x5:
+      b_jcc_cond = (cpu.eflags.ZF == 0);
+      break;
+    case 0x4:
+      b_jcc_cond = (cpu.eflags.ZF == 1);
+      break;
+    case 0xc:
+      b_jcc_cond = (cpu.eflags.SF != cpu.eflags.OF);
+      break;
+    case 0xd: 
+      b_jcc_cond = (cpu.eflags.SF == cpu.eflags.OF);
+      break;
+    case 0xe: 
+      b_jcc_cond = (cpu.eflags.ZF == 1 || cpu.eflags.SF != cpu.eflags.OF);
+      break;
+    case 0xf: 
+      b_jcc_cond = (cpu.eflags.ZF == 0 && cpu.eflags.SF == cpu.eflags.OF);
+      break;
+    case 0x2:
+      b_jcc_cond = (cpu.eflags.CF == 1);
+      break;
+    case 0x3:
+      b_jcc_cond = (cpu.eflags.CF == 0);
+      break;
+    case 0x6:
+      b_jcc_cond = (cpu.eflags.CF == 1 || cpu.eflags.ZF == 1);
+      break;
+    case 0x7: 
+      b_jcc_cond = (cpu.eflags.CF == 0 && cpu.eflags.ZF == 0);
+      break;
+    default:
+      panic("还没有实现或者暂不支持这种 jcc 条件码: cc = %x", cc);
+  }
+  if (b_jcc_cond) {
+    decoding.seq_eip = decoding.seq_eip + id_dest->val;
+  }
+
+  print_asm_template1(jcc);
 }
 make_EHelper(jmp_rm) {
   decoding.jmp_eip = id_dest->val;
