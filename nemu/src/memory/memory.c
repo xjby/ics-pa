@@ -33,7 +33,6 @@ void paddr_write(paddr_t addr, int len, uint32_t data) {
     void *ptr = guest_to_host(addr);
     memcpy(ptr, &data, len);
 }
- 
 
 
 uint32_t vaddr_read(vaddr_t addr, int len) {
