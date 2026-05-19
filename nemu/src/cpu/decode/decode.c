@@ -203,17 +203,9 @@ make_DHelper(test_I) {
 
 make_DHelper(SI2E) {
   id_dest->width = decoding.is_operand_size_16 ? 2 : 4;
-  decode_op_rm(eip, id_dest, false, NULL, false);
-  if (id_dest->type == OP_TYPE_REG) {
-    id_dest->val = reg_l(id_dest->reg);
-  } else if (id_dest->type == OP_TYPE_MEM) {
-    id_dest->val = vaddr_read(id_dest->addr, id_dest->width);
-  }
-  
+  decode_op_rm(eip, id_dest, true, NULL, false);
   id_src->width = 1;
-  decode_op_I(eip, id_src, false);
-  int32_t imm = id_src->val;
-  id_src->val = (int32_t)(int8_t)imm;
+  decode_op_SI(eip, id_src, true);
 }
 
 make_DHelper(SI_E2G) {
@@ -271,9 +263,9 @@ make_DHelper(a2O) {
 }
 
 make_DHelper(J) {
-  decode_op_SI(eip, id_dest, false);
-  // the target address can be computed in the decode stage
-  decoding.jmp_eip = id_dest->simm + *eip;
+  decode_op_SI(eip, id_dest, true);
+  int32_t offset = id_dest->simm;
+  decoding.jmp_eip = *eip + offset;
 }
 
 make_DHelper(push_SI) {
