@@ -1,7 +1,16 @@
 #include "cpu/exec.h"
 
 make_EHelper(add) {
+  printf("DEBUG: [ADD] ESP=0x%x, Src(val)=0x%x, Width=%d\n", cpu.esp, id_src->val, id_dest->width);
+  
   rtl_add(&t0, &id_dest->val, &id_src->val);
+  
+  printf("DEBUG: [ADD] 计算结果 t0=0x%x\n", t0);
+  
+  operand_write(id_dest, &t0);
+  
+  printf("DEBUG: [ADD] 写回后 ESP=0x%x\n", cpu.esp);
+  
   rtl_update_ZFSF(&t0, id_dest->width);
   rtl_slt(&t1, &t0, &id_dest->val);
   rtl_set_CF(&t1);
@@ -10,7 +19,6 @@ make_EHelper(add) {
   rtl_and(&t1, &t1, &t2);
   rtl_shri(&t1, &t1, id_dest->width * 8 - 1);
   rtl_set_OF(&t1);
-  operand_write(id_dest, &t0);
 
   print_asm_template2(add);
 }
