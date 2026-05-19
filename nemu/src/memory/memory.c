@@ -20,17 +20,20 @@ uint32_t paddr_read(paddr_t addr, int len) {
 }
 
 void paddr_write(paddr_t addr, int len, uint32_t data) {
-  int map_no = is_mmio(addr);
-  if (map_no != -1) {
-    mmio_write(addr, len, data, map_no); 
-    return;
-  }
-  memcpy(guest_to_host(addr), &data, len);
+    int map_no = is_mmio(addr);
+    if (map_no != -1) {
+        mmio_write(addr, len, data, map_no);
+        return;
+    }
+    if (addr + len > PMEM_SIZE) { 
+        printf("DEBUG: Invalid paddr_write 0x%x\n", addr);
+        assert(0);
+    }
+    
+    void *ptr = guest_to_host(addr);
+    memcpy(ptr, &data, len);
 }
-
-uint32_t vaddr_read(vaddr_t addr, int len) {
-  return paddr_read(addr, len);
-}
+ 
 
 void vaddr_write(vaddr_t addr, int len, uint32_t data) {
   paddr_write(addr, len, data);
