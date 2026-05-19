@@ -14,7 +14,7 @@ uint8_t pmem[PMEM_SIZE];
 uint32_t paddr_read(paddr_t addr, int len) {
   int map_no = is_mmio(addr);
   if (map_no != -1) {
-    return mmio_read(addr, len, map_no);
+    return mmio_read(addr, len, map_no); 
   }
   return pmem_rw(addr, uint32_t) & (~0u >> ((4 - len) << 3));
 }
@@ -22,7 +22,7 @@ uint32_t paddr_read(paddr_t addr, int len) {
 void paddr_write(paddr_t addr, int len, uint32_t data) {
   int map_no = is_mmio(addr);
   if (map_no != -1) {
-    mmio_write(addr, len, data, map_no);
+    mmio_write(addr, len, data, map_no); 
     return;
   }
   memcpy(guest_to_host(addr), &data, len);

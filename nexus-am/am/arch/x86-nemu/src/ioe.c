@@ -22,13 +22,11 @@ _Screen _screen = {
 extern void* memcpy(void *, const void *, int);
 
 void _draw_rect(const uint32_t *pixels, int x, int y, int w, int h) {
-  int i, j;
-  for (i = 0; i < h; i++) {
-    if (y + i >= _screen.height) break;
-    for (j = 0; j < w; j++) {
-      if (x + j >= _screen.width) break;
-      int pos = (y + i) * _screen.width + (x + j);
-      fb[pos] = pixels[i * w + j];
+  for (int i = 0; i < h; i++) {
+    for (int j = 0; j < w; j++) {
+      if (x + j < _screen.width && y + i < _screen.height) {
+        fb[(y + i) * _screen.width + (x + j)] = pixels[i * w + j];
+      }
     }
   }
 }
