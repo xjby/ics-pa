@@ -41,8 +41,12 @@ make_EHelper(or) {
 }
 
 make_EHelper(sar) {
-  TODO();
-  // unnecessary to update CF and OF in NEMU
+  int32_t val = (int32_t)id_dest->val;
+  uint32_t shift = id_src->val & 0x1F;
+  val = val >> shift;
+  uint32_t result = (uint32_t)val;
+  operand_write(id_dest, &result);
+  rtl_update_ZFSF(&result, id_dest->width);
 
   print_asm_template2(sar);
 }
