@@ -61,10 +61,10 @@ make_EHelper(call) {
 }
 make_EHelper(ret) {
   rtl_pop(&t0);
+  printf("[RET DEBUG] t0 = 0x%08x (int32: %d)\n", t0, t0);
+  
   decoding.jmp_eip = t0;
   decoding.is_jmp = 1;
-
-  print_asm("ret");
 }
 
 make_EHelper(call_rm) {
