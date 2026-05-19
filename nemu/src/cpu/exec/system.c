@@ -3,8 +3,15 @@
 void diff_test_skip_qemu();
 void diff_test_skip_nemu();
 static uint32_t read_idt_offset(uint8_t intr_no) {
+    if (cpu.idtr.base == 0) {
+        panic("IDTR base is 0! Have you executed LIDT yet?");
+    }
     vaddr_t entry_addr = cpu.idtr.base + intr_no * 8;
-    uint32_t low  = vaddr_read(entry_addr, 4);    
+    if (intr_no * 8 + 7 > cpu.idtr.limit) {
+        panic("Interrupt ID %d out of IDT limit 0x%04x", intr_no, cpu.idtr.limit);
+    }
+    
+    uint32_t low  = vaddr_read(entry_addr, 4);     
     uint32_t high = vaddr_read(entry_addr + 4, 4); 
     uint32_t offset = (high & 0xffff0000) | (low & 0x0000ffff);
     return offset;
@@ -35,13 +42,15 @@ make_EHelper(mov_cr2r) {
 
 make_EHelper(int) {
     uint8_t intr_no = id_dest->val;
+    printf("DEBUG: INT 0x%02x triggered at EIP=0x%08x\n", intr_no, cpu.eip);
     rtl_push(&cpu.eflags.val);
     rtl_push(&cpu.eip);
     uint32_t handler_addr = read_idt_offset(intr_no);
+    if (handler_addr == 0) {
+        panic("IDT handler not found! intr_no=0x%02x", intr_no);
+    }
+    
     cpu.eip = handler_addr;
-
-    printf("DEBUG: INT 0x%02x triggered, jumping to handler at 0x%08x\n", intr_no, handler_addr);
-
     print_asm("int %s", id_dest->str);
 }
 
