@@ -11,12 +11,15 @@ make_EHelper(test) {
 }
 
 make_EHelper(and) {
-  rtl_and(&t0, &id_dest->val, &id_src->val);
-  operand_write(id_dest, &t0);
-  rtl_update_ZFSF(&t0, id_dest->width);
-  rtlreg_t const_zero = 0;
-  rtl_set_OF(&const_zero);
-  rtl_set_CF(&const_zero);
+  
+  rtl_and(&t2, &id_dest->val, &id_src->val);
+  operand_write(id_dest, &t2);
+
+  rtl_update_ZFSF(&t2, id_dest->width);
+  
+  t0 = 0;
+  rtl_set_CF(&t0);
+  rtl_set_OF(&t0);
 
   print_asm_template2(and);
 }
