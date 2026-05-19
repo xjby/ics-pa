@@ -256,11 +256,12 @@ void exec_wrapper(bool print_flag) {
 
 #ifdef DEBUG
   int instr_len = decoding.seq_eip - cpu.eip;
-  sprintf(decoding.p, "%*.s", 50 - (12 + 3 * instr_len), "");
-  strncat(decoding.asm_buf, decoding.assembly, 80);
-  Log_write("%s\n", decoding.asm_buf);
+  char temp_buf[128];
+  snprintf(temp_buf, sizeof(temp_buf), "%8x:   %*.s%s", cpu.eip, 50 - (12 + 3 * instr_len), "", decoding.assembly);
+  
+  Log_write("%s\n", temp_buf);
   if (print_flag) {
-    puts(decoding.asm_buf);
+    puts(temp_buf);
   }
 #endif
 
