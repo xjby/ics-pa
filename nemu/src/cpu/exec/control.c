@@ -49,7 +49,6 @@ make_EHelper(jcc) {
     decoding.is_jmp = 1;
     decoding.jmp_eip = decoding.seq_eip + id_dest->simm;
     
-    printf("DEBUG: jcc 条件成立，跳转目标: 0x%x\n", decoding.jmp_eip);
   } else {
     decoding.is_jmp = 0;
   }
