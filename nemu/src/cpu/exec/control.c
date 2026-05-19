@@ -1,5 +1,5 @@
 #include "cpu/exec.h"
-
+//#include "helper.h"
 make_EHelper(jmp) {
   decoding.jmp_eip = decoding.seq_eip + id_dest->simm;
   decoding.is_jmp = 1;
@@ -47,7 +47,6 @@ make_EHelper(jcc) {
   
   if (b) {
     decoding.is_jmp = 1;
-    // 关键修正：计算跳转目标地址
     decoding.jmp_eip = decoding.seq_eip + id_dest->simm;
     
     printf("DEBUG: jcc 条件成立，跳转目标: 0x%x\n", decoding.jmp_eip);
@@ -78,7 +77,9 @@ make_EHelper(ret) {
 }
 
 make_EHelper(call_rm) {
-  TODO();
-
-  print_asm("call *%s", id_dest->str);
+    cpu.esp -= 4;
+    vaddr_write(cpu.esp, 4, decoding.seq_eip);
+    decoding.is_jmp = 1;
+    decoding.jmp_eip = id_dest->val;
+    print_asm("call *%s", id_dest->str);
 }

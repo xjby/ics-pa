@@ -5,13 +5,11 @@ make_EHelper(mov) {
   print_asm_template2(mov);
 }
 make_EHelper(push) {
-  if (id_dest->width == 1) {
-    id_dest->val = (int8_t)id_dest->val;
-  }
+  int32_t val = (int32_t)(int8_t)id_dest->val; 
+  
   cpu.esp -= 4;
-  vaddr_write(cpu.esp, 4, id_dest->val);
-
-  print_asm("push %x", id_dest->val);
+  vaddr_write(cpu.esp, 4, val); 
+  print_asm("pushl %d", val);
 }
 make_EHelper(pop) {
   rtl_pop(&t0);
@@ -32,11 +30,11 @@ make_EHelper(popa) {
 }
 
 make_EHelper(leave) {
-  TODO();
-
-  print_asm("leave");
+    cpu.esp = cpu.ebp;
+    cpu.ebp = vaddr_read(cpu.esp, 4);
+    cpu.esp += 4;
+    print_asm("leave");
 }
-
 make_EHelper(cltd) {
   if (decoding.is_operand_size_16) {
     TODO();
