@@ -8,42 +8,55 @@ make_EHelper(jmp) {
 }
 
 
+bool check_cc(uint32_t cc) {
+  cc = cc & 0xf; 
+  bool invert = cc & 0x1;
+  bool match = false;
+  switch (cc >> 1) {
+    case 0: 
+      match = (cpu.eflags.OF == 1);
+      break;
+    case 1: 
+      match = (cpu.eflags.CF == 1);
+      break;
+    case 2: 
+      match = (cpu.eflags.ZF == 1);
+      break;
+    case 3: 
+      match = (cpu.eflags.CF == 1 || cpu.eflags.ZF == 1);
+      break;
+    case 4: 
+      match = (cpu.eflags.SF == 1);
+      break;
+    case 5: 
+      match = false; 
+      break;
+    case 6:
+      match = (cpu.eflags.SF != cpu.eflags.OF);
+      break;
+    case 7:
+      match = (cpu.eflags.ZF == 1 || cpu.eflags.SF != cpu.eflags.OF);
+      break;
+  }
+
+  return invert ? !match : match;
+}
 make_EHelper(jcc) {
   uint32_t cc = decoding.opcode & 0xf;
-  bool b_jcc_cond = false;
+  bool b = check_cc(cc);
 
-  switch (cc) {
-    case 0x5: b_jcc_cond = (cpu.eflags.ZF == 0); break;
-    case 0x4: b_jcc_cond = (cpu.eflags.ZF == 1); break;
-    case 0xc: b_jcc_cond = (cpu.eflags.SF != cpu.eflags.OF); break;
-    case 0xd: b_jcc_cond = (cpu.eflags.SF == cpu.eflags.OF); break;
-    case 0xe: b_jcc_cond = (cpu.eflags.ZF == 1 || cpu.eflags.SF != cpu.eflags.OF); break;
-    case 0xf: b_jcc_cond = (cpu.eflags.ZF == 0 && cpu.eflags.SF == cpu.eflags.OF); break;
-    case 0x2: b_jcc_cond = (cpu.eflags.CF == 1); break;
-    case 0x3: b_jcc_cond = (cpu.eflags.CF == 0); break;
-    case 0x6: b_jcc_cond = (cpu.eflags.CF == 1 || cpu.eflags.ZF == 1); break;
-    case 0x7: b_jcc_cond = (cpu.eflags.CF == 0 && cpu.eflags.ZF == 0); break;
-    default:
-      panic("还没有实现或者暂不支持这种 jcc 条件码: cc = %x", cc);
-  }
-
-  if (b_jcc_cond) {
-    int32_t offset = 0;
-    if (id_dest->width == 1) {
-        offset = (int8_t)(id_dest->val & 0xff); 
-    } else if (id_dest->width == 2) {
-        offset = (int16_t)(id_dest->val & 0xffff);
-    } else {
-        offset = (int32_t)id_dest->val;
-    }
-
-    decoding.jmp_eip = decoding.seq_eip + offset;
+  if (b) {
     decoding.is_jmp = 1;
+    if (decoding.jmp_eip >= 0xf0000000) {
+      printf("\n[JCC ERROR] 非法大数跳转目标: 0x%x！\n", decoding.jmp_eip);
+      assert(0);
+    }
+  } else {
+    decoding.is_jmp = 0;
   }
 
-  print_asm_template1(jcc);
+  print_asm("jcc jump to 0x%x", decoding.jmp_eip);
 }
-
 make_EHelper(jmp_rm) {
   decoding.jmp_eip = id_dest->val;
   decoding.is_jmp = 1;
