@@ -9,6 +9,9 @@ make_EHelper(jmp) {
 
 
 make_EHelper(jcc) {
+  if (cpu.eip == 0x10009f) {
+      printf("[ESP TRACK] Loop Count, current esp: 0x%x\n", cpu.esp);
+  }
   uint32_t cc = decoding.opcode & 0xf;
   bool b_jcc_cond = false;
   switch (cc) {
