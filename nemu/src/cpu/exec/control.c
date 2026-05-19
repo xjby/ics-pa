@@ -43,19 +43,14 @@ bool check_cc(uint32_t cc) {
 }
 make_EHelper(jcc) {
   uint32_t cc = decoding.opcode & 0xf;
-  bool b = check_cc(cc);
-
+  bool b = check_cc(cc); 
   if (b) {
     decoding.is_jmp = 1;
-    if (decoding.jmp_eip >= 0xf0000000) {
-      printf("\n[JCC ERROR] 非法大数跳转目标: 0x%x！\n", decoding.jmp_eip);
-      assert(0);
-    }
   } else {
     decoding.is_jmp = 0;
   }
 
-  print_asm("jcc jump to 0x%x", decoding.jmp_eip);
+  print_asm("jcc %s to 0x%x", b ? "jump" : "no jump", decoding.jmp_eip);
 }
 make_EHelper(jmp_rm) {
   decoding.jmp_eip = id_dest->val;
