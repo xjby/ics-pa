@@ -56,6 +56,10 @@ make_EHelper(jcc) {
     }
     decoding.seq_eip = decoding.seq_eip + offset;
   }
+  if (decoding.seq_eip >= 0x1000c0 && decoding.seq_eip <= 0x1000cd) {
+      printf("[DEBUG AT EXIT] eip: 0x%x, esp: 0x%x, ecx: 0x%x, ebp: 0x%x\n", 
+              cpu.eip, cpu.esp, cpu.ecx, cpu.ebp);
+  }
 
   print_asm_template1(jcc);
 }
