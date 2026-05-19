@@ -5,9 +5,13 @@ make_EHelper(mov) {
   print_asm_template2(mov);
 }
 make_EHelper(push) {
+  if (id_dest->width == 1) {
+    id_dest->val = (int8_t)id_dest->val;
+  }
   cpu.esp -= 4;
   vaddr_write(cpu.esp, 4, id_dest->val);
-  print_asm("pushl %x", id_dest->val);
+
+  print_asm("push %x", id_dest->val);
 }
 make_EHelper(pop) {
   rtl_pop(&t0);
