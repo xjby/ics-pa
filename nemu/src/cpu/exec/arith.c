@@ -12,8 +12,8 @@ make_EHelper(add) {
   rtl_set_OF(&t1);
 
   operand_write(id_dest, &t0);
+  print_asm_template2(add);
 }
-
 make_EHelper(sub) {
   rtl_sub(&id_dest->val, &id_dest->val, &id_src->val);
   operand_write(id_dest, &id_dest->val);

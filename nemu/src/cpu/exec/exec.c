@@ -2,7 +2,7 @@
 #include "all-instr.h"
 #include "monitor/monitor.h"
 #include <stdlib.h>
-
+#include <stdio.h>
 make_EHelper(call);
 make_EHelper(push);
 make_EHelper(sub);
@@ -243,16 +243,9 @@ static inline void update_eip(void) {
   cpu.eip = (decoding.is_jmp ? (decoding.is_jmp = 0, decoding.jmp_eip) : decoding.seq_eip);
 }
 
-#include <stdlib.h>
-#include <stdio.h>
+
 
 void exec_wrapper(bool print_flag) {
-  if (nemu_state == NEMU_END) {
-    printf("\n[NEMU] Program hit nemu_trap! nemu_state = %d\n", nemu_state);
-    fflush(stdout);
-    exit(0); 
-  }
-
 #ifdef DEBUG
   decoding.p = decoding.asm_buf;
   decoding.p += sprintf(decoding.p, "%8x:   ", cpu.eip);
