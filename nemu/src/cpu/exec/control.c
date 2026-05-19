@@ -13,11 +13,13 @@ make_EHelper(jcc) {
   
   if (t2) {
     decoding.is_jmp = 1;
+    int32_t base_eip = (int32_t)(*eip); 
+    
     if (decoding.opcode >= 0x70 && decoding.opcode <= 0x7f) {
-      int8_t offset = (int8_t)(id_dest->imm & 0xff); 
-      decoding.jmp_eip = *eip + offset;
+      int32_t offset = (int32_t)((int8_t)(id_dest->imm & 0xff));
+      decoding.jmp_eip = (uint32_t)(base_eip + offset);
     } else {
-      decoding.jmp_eip = *eip + id_dest->simm;
+      decoding.jmp_eip = (uint32_t)(base_eip + (int32_t)id_dest->simm);
     }
   } else {
     decoding.is_jmp = 0;
