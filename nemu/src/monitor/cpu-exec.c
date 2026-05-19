@@ -37,7 +37,10 @@ void cpu_exec(uint64_t n) {
     device_update();
 #endif
 
-    if (nemu_state != NEMU_RUNNING) { return; }
+    if (nemu_state != NEMU_RUNNING) { 
+      fflush(stdout); 
+      return; 
+    }
   }
 
   if (nemu_state == NEMU_RUNNING) { nemu_state = NEMU_STOP; }
