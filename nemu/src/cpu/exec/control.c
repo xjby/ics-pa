@@ -36,13 +36,13 @@ make_EHelper(jcc) {
     } else {
         offset = (int32_t)id_dest->val;
     }
+
     decoding.jmp_eip = decoding.seq_eip + offset;
     decoding.is_jmp = 1;
   }
 
   print_asm_template1(jcc);
 }
-
 
 make_EHelper(jmp_rm) {
   decoding.jmp_eip = id_dest->val;
@@ -53,8 +53,7 @@ make_EHelper(jmp_rm) {
 
 make_EHelper(call) {
   rtl_push(&decoding.seq_eip);
-  int32_t offset = (int32_t)id_dest->val;
-  decoding.jmp_eip = decoding.seq_eip + offset;
+  decoding.jmp_eip = decoding.seq_eip + id_dest->val;
   decoding.is_jmp = 1;
 
   print_asm("call %s", id_dest->str);
