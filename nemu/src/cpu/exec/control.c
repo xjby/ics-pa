@@ -46,7 +46,15 @@ make_EHelper(jcc) {
       panic("还没有实现或者暂不支持这种 jcc 条件码: cc = %x", cc);
   }
   if (b_jcc_cond) {
-    decoding.seq_eip = decoding.seq_eip + id_dest->val;
+    int32_t offset = 0;
+    if (id_dest->width == 1) {
+        offset = (int8_t)(id_dest->val & 0xff); 
+    } else if (id_dest->width == 2) {
+        offset = (int16_t)(id_dest->val & 0xffff);
+    } else {
+        offset = (int32_t)id_dest->val;
+    }
+    decoding.seq_eip = decoding.seq_eip + offset;
   }
 
   print_asm_template1(jcc);
