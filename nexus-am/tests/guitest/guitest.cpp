@@ -1,6 +1,6 @@
 #include <am.h>
 #include <imgui.h>
-
+extern "C" void _draw_p(int x, int y, uint32_t color);
 static unsigned char *texture;
 static int t_width, t_height;
 
