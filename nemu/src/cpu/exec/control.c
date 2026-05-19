@@ -69,12 +69,7 @@ make_EHelper(call) {
   print_asm("call %x", decoding.jmp_eip);
 }
 make_EHelper(ret) {
-    // 1. 先用 rtl_lm 读取栈顶的返回地址
     rtl_lm(&t0, &cpu.esp, 4);
-    
-    // --- 在这里加一行打印 ---
-    printf("【调试】正在执行 RET，此时 ESP=0x%08x，即将弹出的返回地址是 0x%08x\n", cpu.esp, t0);
-    // -----------------------
 
     rtl_addi(&cpu.esp, &cpu.esp, 4);
     decoding.jmp_eip = t0;
