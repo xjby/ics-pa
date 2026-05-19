@@ -121,13 +121,13 @@ opcode_entry opcode_table [512] = {
   /* 0x68 */	EMPTY, EMPTY, EMPTY, EMPTY,
   /* 0x6c */	EMPTY, EMPTY, EMPTY, EMPTY,
   /* 0x70 */	EMPTY, EMPTY, EMPTY, EMPTY,
-  /* 0x74 */	IDEXW(I, jcc, 1), IDEXW(I, jcc, 1), EMPTY, EMPTY,
+  /* 0x74 */	IDEX(I, jcc), IDEX(I, jcc), EMPTY, EMPTY,
   /* 0x78 */	EMPTY, EMPTY, EMPTY, EMPTY,
   /* 0x7c */	EMPTY, EMPTY, EMPTY, EMPTY,
   /* 0x80 */	IDEXW(I2E,gp1, 1), IDEX(I2E, gp1), EMPTY, IDEX(SI2E, gp1),
   /* 0x84 */	EMPTY, IDEX(G2E, test), EMPTY, EMPTY,
   /* 0x88 */	IDEXW(mov_G2E, mov, 1), IDEX(mov_G2E, mov), IDEXW(mov_E2G, mov, 1), IDEX(mov_E2G, mov),
-  /* 0x8c */	EMPTY, IDEX(lea_M2G, lea), EMPTY, EMPTY,
+  /* 0x8c */	EMPTY, IDEXW(lea_M2G, lea, 4), EMPTY, EMPTY,
   /* 0x90 */	EX(nop), EMPTY, EMPTY, EMPTY,
   /* 0x94 */	EMPTY, EMPTY, EMPTY, EMPTY,
   /* 0x98 */	EMPTY, EMPTY, EMPTY, EMPTY,
@@ -274,7 +274,21 @@ void exec_wrapper(bool print_flag) {
   }
 
   update_eip();
-
+if (cpu.eip >= 0xf0000000) {
+    printf("\n🚨 [NEMU CRITICAL TRACE] 警告！CPU 的 EIP 刚刚被踩成了非法高地址！\n");
+    printf("👉 引发崩溃的上一条机器指令 Opcode 是: 0x%x\n", decoding.opcode);
+    printf("👉 崩溃时寄存器快照: ebx=0x%x, esp=0x%x, ebp=0x%x, edi=0x%x\n", 
+           cpu.ebx, cpu.esp, cpu.ebp, cpu.edi);
+    printf("👉 decoding 内部状态: is_jmp=%d, jmp_eip=0x%x, seq_eip=0x%x\n", 
+           decoding.is_jmp, decoding.jmp_eip, decoding.seq_eip);
+    
+    // 强制打印当前的汇编缓冲区，直接看是谁死在沙滩上
+    #ifdef DEBUG
+    printf("👉 刚刚执行完的嫌疑指令是: %s\n", decoding.assembly);
+    #endif
+    
+    assert(0); // 就地正法，打印出你最想看到的死刑现场！
+  }
 #ifdef DIFF_TEST
   void difftest_step(uint32_t);
   difftest_step(eip);
