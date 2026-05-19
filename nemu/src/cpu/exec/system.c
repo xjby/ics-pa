@@ -16,7 +16,7 @@ static uint32_t read_idt_offset(uint8_t intr_no) {
     uint32_t offset = (high & 0xffff0000) | (low & 0x0000ffff);
     return offset;
 }
-make_EHelper(lidt) {
+make_EHelper(lidt) {return;
   cpu.idtr.limit = vaddr_read(id_dest->addr, 2);
   cpu.idtr.base  = vaddr_read(id_dest->addr + 2, 4);
   printf("DEBUG: LIDT loaded. IDT Base=0x%08x, Limit=0x%04x\n", cpu.idtr.base, cpu.idtr.limit);
@@ -41,6 +41,7 @@ make_EHelper(mov_cr2r) {
 }
 
 make_EHelper(int) {
+return;
     uint8_t intr_no = id_dest->val;
     printf("DEBUG: INT 0x%02x triggered at EIP=0x%08x\n", intr_no, cpu.eip);
     rtl_push(&cpu.eflags.val);
@@ -54,7 +55,7 @@ make_EHelper(int) {
     print_asm("int %s", id_dest->str);
 }
 
-make_EHelper(iret) {
+make_EHelper(iret) {return;
   rtl_pop(&cpu.eip);
   rtl_pop(&cpu.eflags.val);
   print_asm("iret");
@@ -63,7 +64,7 @@ make_EHelper(iret) {
 uint32_t pio_read(ioaddr_t, int);
 void pio_write(ioaddr_t, int, uint32_t);
 
-make_EHelper(in) {
+make_EHelper(in) {return;
   t0 = pio_read(id_src->val, id_dest->width);
   operand_write(id_dest, &t0);
 
@@ -73,7 +74,7 @@ make_EHelper(in) {
 #endif
 }
 
-make_EHelper(out) {
+make_EHelper(out) {return;
   pio_write(id_src->val, id_dest->width, id_dest->val);
 
   print_asm_template2(out);
