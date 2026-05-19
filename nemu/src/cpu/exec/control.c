@@ -47,14 +47,13 @@ make_EHelper(jcc) {
   
   if (b) {
     decoding.is_jmp = 1;
-    printf("DEBUG: jcc 条件成立，eip=0x%x, offset=0x%x, target=0x%x\n", 
-            cpu.eip, id_dest->simm, decoding.jmp_eip);
+    // 关键修正：计算跳转目标地址
+    decoding.jmp_eip = decoding.seq_eip + id_dest->simm;
+    
+    printf("DEBUG: jcc 条件成立，跳转目标: 0x%x\n", decoding.jmp_eip);
   } else {
     decoding.is_jmp = 0;
   }
-if (cpu.eip == 0x100074 || decoding.jmp_eip == 0x100074) {
-    printf("DEBUG: 捕获到跳转目标 0x100074，当前指令 EIP=0x%x\n", cpu.eip);
-}
 }
 make_EHelper(jmp_rm) {
   decoding.jmp_eip = id_dest->val;
