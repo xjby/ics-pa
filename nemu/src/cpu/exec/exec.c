@@ -18,12 +18,13 @@ make_EHelper(setcc);
 make_EHelper(movzx);
 make_EHelper(test);
 make_EHelper(jcc);
+make_EHelper(jmp);
 typedef struct {
   DHelper decode;
   EHelper execute;
   int width;
 } opcode_entry;
-
+make_EHelper(jmp);
 #define IDEXW(id, ex, w)   {concat(decode_, id), concat(exec_, ex), w}
 #define IDEX(id, ex)       IDEXW(id, ex, 0)
 #define EXW(ex, w)         {NULL, concat(exec_, ex), w}
@@ -150,7 +151,7 @@ opcode_entry opcode_table [512] = {
   /* 0xdc */	EMPTY, EMPTY, EMPTY, EMPTY,
   /* 0xe0 */	EMPTY, EMPTY, EMPTY, EMPTY,
   /* 0xe4 */	EMPTY, EMPTY, EMPTY, EMPTY,
-  /* 0xe8 */	IDEX(I, call), EMPTY, EMPTY, EMPTY,
+  /* 0xe8 */	IDEX(I, call), IDEX(I, jmp), EMPTY, EMPTY,
   /* 0xec */	EMPTY, EMPTY, EMPTY, EMPTY,
   /* 0xf0 */	EMPTY, EMPTY, EMPTY, EMPTY,
   /* 0xf4 */	EMPTY, EMPTY, IDEXW(E, gp3, 1), IDEX(E, gp3),

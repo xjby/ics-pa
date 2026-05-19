@@ -1,9 +1,9 @@
 #include "cpu/exec.h"
 
 make_EHelper(jmp) {
-  // the target address is calculated at the decode stage
+  decoding.jmp_eip = decoding.seq_eip + id_dest->simm;
   decoding.is_jmp = 1;
-
+  
   print_asm("jmp %x", decoding.jmp_eip);
 }
 
@@ -42,8 +42,15 @@ bool check_cc(uint32_t cc) {
   return invert ? !match : match;
 }
 make_EHelper(jcc) {
-  decoding.is_jmp = 1; 
-  print_asm("jcc jump to 0x%x", decoding.jmp_eip);
+  uint32_t cc = decoding.opcode & 0xf;
+  bool b = check_cc(cc);
+  if (b) {
+    decoding.is_jmp = 1;
+  } else {
+    decoding.is_jmp = 0;
+  }
+
+  print_asm("jcc %s to 0x%x", b ? "jump" : "no jump", decoding.jmp_eip);
 }
 make_EHelper(jmp_rm) {
   decoding.jmp_eip = id_dest->val;
