@@ -243,12 +243,14 @@ static inline void update_eip(void) {
   cpu.eip = (decoding.is_jmp ? (decoding.is_jmp = 0, decoding.jmp_eip) : decoding.seq_eip);
 }
 
+#include <stdlib.h>
+#include <stdio.h>
+
 void exec_wrapper(bool print_flag) {
   if (nemu_state == NEMU_END) {
+    printf("\n[NEMU] Program hit nemu_trap! nemu_state = %d\n", nemu_state);
     fflush(stdout);
-    extern void monitor_stat();
-    monitor_stat(); 
-    exit(0);   
+    exit(0); 
   }
 
 #ifdef DEBUG
