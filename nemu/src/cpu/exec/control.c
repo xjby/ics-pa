@@ -42,8 +42,16 @@ bool check_cc(uint32_t cc) {
   return invert ? !match : match;
 }
 make_EHelper(jcc) {
-  decoding.is_jmp = 1; 
-  print_asm("jcc jump to 0x%x", decoding.jmp_eip);
+  uint32_t cc = decoding.opcode & 0xf;
+  bool b = check_cc(cc);
+  
+  if (b) {
+    decoding.is_jmp = 1;
+    printf("DEBUG: jcc 条件成立，eip=0x%x, offset=0x%x, target=0x%x\n", 
+            cpu.eip, id_dest->simm, decoding.jmp_eip);
+  } else {
+    decoding.is_jmp = 0;
+  }
 }
 make_EHelper(jmp_rm) {
   decoding.jmp_eip = id_dest->val;
