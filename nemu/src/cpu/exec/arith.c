@@ -41,7 +41,10 @@ make_EHelper(cmp) {
 }
 
 make_EHelper(inc) {
-  TODO();
+  rtl_mv(&t0, &id_dest->val);
+  rtl_addi(&t0, &t0, 1);
+  operand_write(id_dest, &t0);
+  rtl_update_ZFSF(&t0, id_dest->width);
 
   print_asm_template1(inc);
 }
