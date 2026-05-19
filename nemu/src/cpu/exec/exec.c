@@ -240,7 +240,15 @@ make_EHelper(real) {
 }
 
 static inline void update_eip(void) {
+  if (decoding.is_jmp) {
+     printf("TRACE: 即将跳转到 0x%x\n", decoding.jmp_eip);
+  }
+  
   cpu.eip = (decoding.is_jmp ? (decoding.is_jmp = 0, decoding.jmp_eip) : decoding.seq_eip);
+  if (cpu.eip >= 0xf0000000) {
+      printf("!!! CRITICAL: EIP 被改写为非法地址 0x%x !!!\n", cpu.eip);
+      assert(0);
+  }
 }
 
 
