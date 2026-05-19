@@ -66,7 +66,13 @@ make_EHelper(shr) {
 make_EHelper(setcc) {
   uint8_t subcode = decoding.opcode & 0xf;
   rtl_setcc(&t2, subcode);
-  operand_write(id_dest, &t2);
+  id_dest->width = 1;
+  if (id_dest->type == OP_TYPE_REG) {
+      uint32_t reg_idx = id_dest->reg;
+      cpu.gpr[reg_idx]._8[0] = (t2 & 0xff);
+  } else {
+      operand_write(id_dest, &t2);
+  }
 
   print_asm("set%s %s", get_cc_name(subcode), id_dest->str);
 }
