@@ -255,6 +255,7 @@ static inline void update_eip(void) {
 
 
 void exec_wrapper(bool print_flag) {
+  uint32_t old_esp = cpu.esp;
   decoding.is_jmp = 0;
   decoding.jmp_eip = 0;
   decoding.seq_eip = cpu.eip;
@@ -286,6 +287,11 @@ void exec_wrapper(bool print_flag) {
   }
 
   update_eip();
+
+  if (old_esp != cpu.esp && (cpu.esp > 0x8000 || cpu.esp < 0x1000)) {
+     printf("🚨 ESP 异常变化！原值: 0x%x, 新值: 0x%x, 刚刚执行的指令: %s\n", old_esp, cpu.esp, decoding.assembly);
+     assert(0);
+  }
 
   if (cpu.eip >= 0xf0000000) {
     printf("\n🚨 [NEMU CRITICAL TRACE] 警告！CPU 的 EIP 刚刚被踩成了非法高地址！\n");
