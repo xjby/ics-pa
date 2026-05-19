@@ -72,11 +72,11 @@ make_EHelper(call) {
   print_asm("call %s", id_dest->str);
 }
 make_EHelper(ret) {
-  rtl_pop(&t0);
+  rtl_lm(&t0, &cpu.esp, 4);
+  printf("DEBUG: RET 弹出地址=0x%x, 目标EIP=0x%x\n", cpu.esp, t0);
+  rtl_addi(&cpu.esp, &cpu.esp, 4);
   decoding.jmp_eip = t0;
   decoding.is_jmp = 1;
-
-  print_asm("ret");
 }
 
 make_EHelper(call_rm) {
