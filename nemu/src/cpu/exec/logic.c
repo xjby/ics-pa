@@ -11,34 +11,32 @@ make_EHelper(test) {
 }
 
 make_EHelper(and) {
-  
-  rtl_and(&t2, &id_dest->val, &id_src->val);
-  operand_write(id_dest, &t2);
-
-  rtl_update_ZFSF(&t2, id_dest->width);
-  
-  t0 = 0;
+  uint32_t result = id_dest->val & id_src->val;
+  operand_write(id_dest, &result);
+  rtl_update_ZFSF(&result, id_dest->width);
+  rtl_li(&t0, 0);
   rtl_set_CF(&t0);
   rtl_set_OF(&t0);
-
   print_asm_template2(and);
 }
 
 make_EHelper(xor) {
-  rtl_xor(&id_dest->val, &id_dest->val, &id_src->val);
-
-  operand_write(id_dest, &id_dest->val);
-  rtl_update_ZFSF(&id_dest->val, id_dest->width);
+  uint32_t result = id_dest->val ^ id_src->val;
+  operand_write(id_dest, &result);
+  rtl_update_ZFSF(&result, id_dest->width);
   rtl_li(&t0, 0);
   rtl_set_CF(&t0);
   rtl_set_OF(&t0);
-
   print_asm_template2(xor);
 }
 
 make_EHelper(or) {
-  TODO();
-
+  uint32_t result = id_dest->val | id_src->val;
+  operand_write(id_dest, &result);
+  rtl_update_ZFSF(&result, id_dest->width);
+  rtl_li(&t0, 0);
+  rtl_set_CF(&t0);
+  rtl_set_OF(&t0);
   print_asm_template2(or);
 }
 
