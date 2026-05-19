@@ -264,10 +264,8 @@ void exec_wrapper(bool print_flag) {
   decoding.p = decoding.asm_buf;
   decoding.p += sprintf(decoding.p, "%8x:    ", cpu.eip);
 #endif
+
   exec_real(&decoding.seq_eip);
-  if (decoding.is_jmp) {
-     printf("DEBUG: [跳转拦截] 检测到跳转! Target=0x%x, Current_EIP=0x%x\n", decoding.jmp_eip, cpu.eip);
-  }
 
 #ifdef DEBUG
   int instr_len = decoding.seq_eip - cpu.eip;
@@ -279,25 +277,28 @@ void exec_wrapper(bool print_flag) {
   }
 #endif
 
-  if (nemu_state != NEMU_RUNNING) return;
+  if (nemu_state != NEMU_RUNNING) {
+    return;
+  }
 
   if (decoding.is_jmp) {
-      cpu.eip = decoding.jmp_eip;
+    cpu.eip = decoding.jmp_eip;
   } else {
-      cpu.eip = decoding.seq_eip;
+    cpu.eip = decoding.seq_eip;
   }
+
   if (old_esp != cpu.esp && (cpu.esp > 0x8000 || cpu.esp < 0x1000)) {
      printf("🚨 ESP 异常变化！原值: 0x%x, 新值: 0x%x, 指令: %s\n", old_esp, cpu.esp, decoding.assembly);
      assert(0);
   }
 
   if (cpu.eip >= 0xf0000000) {
-    printf("\n🚨 [NEMU CRITICAL TRACE] CPU EIP 被踩! Opcode: 0x%x\n", decoding.opcode);
+    printf("\n🚨 [NEMU CRITICAL TRACE] 警告！CPU EIP 被踩! Opcode: 0x%x\n", decoding.opcode);
     assert(0);
   }
 
 #ifdef DIFF_TEST
   void difftest_step(uint32_t);
-  difftest_step(eip);
+  difftest_step(cpu.eip);
 #endif
 }
