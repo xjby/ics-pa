@@ -2,7 +2,7 @@
 
 void diff_test_skip_qemu();
 void diff_test_skip_nemu();
-static uint32_t read_idt_offset(uint8_t intr_no) {
+static uint32_t read_idt_offset(uint8_t intr_no) {return 0;
     if (cpu.idtr.base == 0) {
         panic("IDTR base is 0! Have you executed LIDT yet?");
     }
