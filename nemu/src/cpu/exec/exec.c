@@ -1,5 +1,6 @@
 #include "cpu/exec.h"
 #include "all-instr.h"
+#include "monitor/monitor.h"
 make_EHelper(call);
 make_EHelper(push);
 make_EHelper(sub);
@@ -262,6 +263,9 @@ void exec_wrapper(bool print_flag) {
 #ifdef DIFF_TEST
   uint32_t eip = cpu.eip;
 #endif
+  if (nemu_state != NEMU_RUNNING) {
+    return;
+  }
 
   update_eip();
 
