@@ -63,12 +63,11 @@ make_EHelper(jmp_rm) {
 }
 
 make_EHelper(call) {
-  rtl_push(&decoding.seq_eip);
-  int32_t offset = (int32_t)id_dest->val;
-  decoding.jmp_eip = decoding.seq_eip + offset;
+  cpu.esp -= 4;
+  vaddr_write(cpu.esp, 4, decoding.seq_eip);
   decoding.is_jmp = 1;
-
-  print_asm("call %s", id_dest->str);
+  decoding.jmp_eip = decoding.seq_eip + id_dest->simm;
+  print_asm("call %x", decoding.jmp_eip);
 }
 make_EHelper(ret) {
   rtl_lm(&t0, &cpu.esp, 4);

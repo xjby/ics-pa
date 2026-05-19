@@ -5,9 +5,9 @@ make_EHelper(mov) {
   print_asm_template2(mov);
 }
 make_EHelper(push) {
-  rtl_push(&id_dest->val);
-
-  print_asm_template1(push);
+  cpu.esp -= 4;
+  vaddr_write(cpu.esp, 4, id_dest->val);
+  print_asm("pushl %x", id_dest->val);
 }
 make_EHelper(pop) {
   rtl_pop(&t0);
