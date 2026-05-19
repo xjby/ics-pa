@@ -2,7 +2,13 @@
 
 void diff_test_skip_qemu();
 void diff_test_skip_nemu();
-
+static uint32_t read_idt_offset(uint8_t intr_no) {
+    vaddr_t entry_addr = cpu.idtr.base + intr_no * 8;
+    uint32_t low  = vaddr_read(entry_addr, 4);    
+    uint32_t high = vaddr_read(entry_addr + 4, 4); 
+    uint32_t offset = (high & 0xffff0000) | (low & 0x0000ffff);
+    return offset;
+}
 make_EHelper(lidt) {
   cpu.idtr.limit = vaddr_read(id_dest->addr, 2);
   cpu.idtr.base  = vaddr_read(id_dest->addr + 2, 4);
@@ -28,13 +34,15 @@ make_EHelper(mov_cr2r) {
 }
 
 make_EHelper(int) {
-  TODO();
+    uint8_t intr_no = id_dest->val;
+    rtl_push(&cpu.eflags.val);
+    rtl_push(&cpu.eip);
+    uint32_t handler_addr = read_idt_offset(intr_no);
+    cpu.eip = handler_addr;
 
-  print_asm("int %s", id_dest->str);
+    printf("DEBUG: INT 0x%02x triggered, jumping to handler at 0x%08x\n", intr_no, handler_addr);
 
-#ifdef DIFF_TEST
-  diff_test_skip_nemu();
-#endif
+    print_asm("int %s", id_dest->str);
 }
 
 make_EHelper(iret) {
