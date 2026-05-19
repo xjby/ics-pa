@@ -69,11 +69,14 @@ make_EHelper(call) {
   print_asm("call %x", decoding.jmp_eip);
 }
 make_EHelper(ret) {
-  rtl_lm(&t0, &cpu.esp, 4);
-  printf("DEBUG: RET 弹出地址=0x%x, 目标EIP=0x%x\n", cpu.esp, t0);
-  rtl_addi(&cpu.esp, &cpu.esp, 4);
-  decoding.jmp_eip = t0;
-  decoding.is_jmp = 1;
+    rtl_lm(&t0, &cpu.esp, 4); 
+    rtl_addi(&cpu.esp, &cpu.esp, 4);
+    printf("RET: popping return address 0x%08x from stack (esp=0x%08x)\n", t0, cpu.esp - 4);
+    
+    decoding.jmp_eip = t0;
+    decoding.is_jmp = 1;
+    
+    print_asm("ret");
 }
 
 make_EHelper(call_rm) {
