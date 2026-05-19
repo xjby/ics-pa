@@ -1,6 +1,8 @@
 #include "cpu/exec.h"
 #include "all-instr.h"
 #include "monitor/monitor.h"
+#include <stdlib.h>
+
 make_EHelper(call);
 make_EHelper(push);
 make_EHelper(sub);
@@ -242,6 +244,13 @@ static inline void update_eip(void) {
 }
 
 void exec_wrapper(bool print_flag) {
+  if (nemu_state == NEMU_END) {
+    fflush(stdout);
+    extern void monitor_stat();
+    monitor_stat(); 
+    exit(0);   
+  }
+
 #ifdef DEBUG
   decoding.p = decoding.asm_buf;
   decoding.p += sprintf(decoding.p, "%8x:   ", cpu.eip);
@@ -263,6 +272,7 @@ void exec_wrapper(bool print_flag) {
 #ifdef DIFF_TEST
   uint32_t eip = cpu.eip;
 #endif
+
   if (nemu_state != NEMU_RUNNING) {
     return;
   }
