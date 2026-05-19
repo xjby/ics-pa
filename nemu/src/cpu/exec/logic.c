@@ -66,17 +66,19 @@ make_EHelper(shr) {
 make_EHelper(setcc) {
   uint8_t subcode = decoding.opcode & 0xf;
   rtl_setcc(&t2, subcode);
-  id_dest->width = 1;
-  if (id_dest->type == OP_TYPE_REG) {
-      uint32_t reg_idx = id_dest->reg;
+
+
+  uint8_t modrm = vaddr_read(cpu.eip + 2, 1);
+  uint32_t reg_idx = modrm & 0x7;
+  if ((modrm >> 6) == 3) {
       cpu.gpr[reg_idx]._8[0] = (t2 & 0xff);
   } else {
+      id_dest->width = 1;
       operand_write(id_dest, &t2);
   }
 
   print_asm("set%s %s", get_cc_name(subcode), id_dest->str);
 }
-
 make_EHelper(not) {
   TODO();
 
