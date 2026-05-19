@@ -12,9 +12,11 @@ make_EHelper(push) {
   print_asm("pushl %d", val);
 }
 make_EHelper(pop) {
-  rtl_pop(&t0);
-  operand_write(id_dest, &t0);
-  print_asm_template1(pop);
+    rtl_pop(&t0);
+    operand_write(id_dest, &t0);
+    printf("DEBUG: POP operation, writing 0x%08x to register %d, new ESP=0x%08x\n", 
+            t0, id_dest->reg, cpu.esp);
+    print_asm_template1(pop);
 }
 
 make_EHelper(pusha) {
