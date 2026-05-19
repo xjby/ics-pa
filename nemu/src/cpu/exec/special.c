@@ -1,6 +1,6 @@
 #include "cpu/exec.h"
 #include "monitor/monitor.h"
-
+void update_screen();
 make_EHelper(nop) {
   print_asm("nop");
 }
@@ -34,6 +34,7 @@ make_EHelper(inv) {
 
 make_EHelper(nemu_trap) {
   print_asm("nemu trap (eax = %d)", cpu.eax);
+  update_screen();
 
   printf("\33[1;31mnemu: HIT %s TRAP\33[0m at eip = 0x%08x\n\n",
       (cpu.eax == 0 ? "GOOD" : "BAD"), cpu.eip);
