@@ -9,7 +9,7 @@ void _ioe_init() {
 }
 
 unsigned long _uptime() {
-  return 0;
+  return inl(RTC_PORT) - boot_time; 
 }
 
 uint32_t* const fb = (uint32_t *)0x40000;
@@ -22,9 +22,14 @@ _Screen _screen = {
 extern void* memcpy(void *, const void *, int);
 
 void _draw_rect(const uint32_t *pixels, int x, int y, int w, int h) {
-  int i;
-  for (i = 0; i < _screen.width * _screen.height; i++) {
-    fb[i] = i;
+  int i, j;
+  for (i = 0; i < h; i++) {
+    if (y + i >= _screen.height) break;
+    for (j = 0; j < w; j++) {
+      if (x + j >= _screen.width) break;
+      int pos = (y + i) * _screen.width + (x + j);
+      fb[pos] = pixels[i * w + j];
+    }
   }
 }
 
