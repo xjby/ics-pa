@@ -5,11 +5,15 @@ make_EHelper(mov) {
   print_asm_template2(mov);
 }
 make_EHelper(push) {
-  int32_t val = (int32_t)(int8_t)id_dest->val; 
-  
-  cpu.esp -= 4;
-  vaddr_write(cpu.esp, 4, val); 
-  print_asm("pushl %d", val);
+    rtl_subi(&cpu.esp, &cpu.esp, 4);
+    rtl_sm(&cpu.esp, 4, &id_dest->val); // 将操作数写入栈内存
+    
+    // --- 加上这行调试 ---
+    printf("DEBUG: PUSH operation, pushing 0x%08x to address 0x%08x\n", 
+            id_dest->val, cpu.esp);
+    // -------------------
+    
+    print_asm_template1(push);
 }
 make_EHelper(pop) {
     rtl_pop(&t0);
