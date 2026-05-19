@@ -52,6 +52,9 @@ make_EHelper(jcc) {
   } else {
     decoding.is_jmp = 0;
   }
+if (cpu.eip == 0x100074 || decoding.jmp_eip == 0x100074) {
+    printf("DEBUG: 捕获到跳转目标 0x100074，当前指令 EIP=0x%x\n", cpu.eip);
+}
 }
 make_EHelper(jmp_rm) {
   decoding.jmp_eip = id_dest->val;
