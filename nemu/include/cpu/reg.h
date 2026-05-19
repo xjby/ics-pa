@@ -56,7 +56,10 @@ typedef struct {
       uint32_t reserve5:10;
     };
   } eflags;
-
+  struct {
+    uint32_t base;
+    uint16_t limit;
+  } idtr;
 } CPU_state;
 
 extern CPU_state cpu;
