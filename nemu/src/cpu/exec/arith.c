@@ -50,7 +50,10 @@ make_EHelper(inc) {
 }
 
 make_EHelper(dec) {
-  TODO();
+  uint32_t val = id_dest->val;
+  val = val - 1;
+  operand_write(id_dest, &val);
+  rtl_update_ZFSF(&val, id_dest->width);
 
   print_asm_template1(dec);
 }
