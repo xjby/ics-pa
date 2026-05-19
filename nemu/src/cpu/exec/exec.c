@@ -264,47 +264,35 @@ void exec_wrapper(bool print_flag) {
   decoding.p = decoding.asm_buf;
   decoding.p += sprintf(decoding.p, "%8x:    ", cpu.eip);
 #endif
-
   exec_real(&decoding.seq_eip);
+  if (decoding.is_jmp) {
+     printf("DEBUG: [跳转拦截] 检测到跳转! Target=0x%x, Current_EIP=0x%x\n", decoding.jmp_eip, cpu.eip);
+  }
 
 #ifdef DEBUG
   int instr_len = decoding.seq_eip - cpu.eip;
   char temp_buf[128];
   snprintf(temp_buf, sizeof(temp_buf), "%8x:    %*.s%s", cpu.eip, 50 - (12 + 3 * instr_len), "", decoding.assembly);
-  
   Log_write("%s\n", temp_buf);
   if (print_flag) {
     puts(temp_buf);
   }
 #endif
 
-#ifdef DIFF_TEST
-  uint32_t eip = cpu.eip;
-#endif
+  if (nemu_state != NEMU_RUNNING) return;
 
-  if (nemu_state != NEMU_RUNNING) {
-    return;
+  if (decoding.is_jmp) {
+      cpu.eip = decoding.jmp_eip;
+  } else {
+      cpu.eip = decoding.seq_eip;
   }
-
-  update_eip();
-
   if (old_esp != cpu.esp && (cpu.esp > 0x8000 || cpu.esp < 0x1000)) {
-     printf("🚨 ESP 异常变化！原值: 0x%x, 新值: 0x%x, 刚刚执行的指令: %s\n", old_esp, cpu.esp, decoding.assembly);
+     printf("🚨 ESP 异常变化！原值: 0x%x, 新值: 0x%x, 指令: %s\n", old_esp, cpu.esp, decoding.assembly);
      assert(0);
   }
 
   if (cpu.eip >= 0xf0000000) {
-    printf("\n🚨 [NEMU CRITICAL TRACE] 警告！CPU 的 EIP 刚刚被踩成了非法高地址！\n");
-    printf("👉 引发崩溃的上一条机器指令 Opcode 是: 0x%x\n", decoding.opcode);
-    printf("👉 崩溃时关键寄存器快照: ebx=0x%x, esp=0x%x, ebp=0x%x, edi=0x%x\n", 
-           cpu.ebx, cpu.esp, cpu.ebp, cpu.edi);
-    printf("👉 decoding 内部状态: is_jmp=%d, jmp_eip=0x%x, seq_eip=0x%x\n", 
-           decoding.is_jmp, decoding.jmp_eip, decoding.seq_eip);
-    
-    #ifdef DEBUG
-    printf("👉 刚刚执行完的嫌疑指令是: %s\n", decoding.assembly);
-    #endif
-    
+    printf("\n🚨 [NEMU CRITICAL TRACE] CPU EIP 被踩! Opcode: 0x%x\n", decoding.opcode);
     assert(0);
   }
 
