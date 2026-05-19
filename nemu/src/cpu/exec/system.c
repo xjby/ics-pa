@@ -16,7 +16,7 @@ static uint32_t read_idt_offset(uint8_t intr_no) {return 0;
     uint32_t offset = (high & 0xffff0000) | (low & 0x0000ffff);
     return offset;
 }
-make_EHelper(lidt) {return;
+make_EHelper(lidt) {
   cpu.idtr.limit = vaddr_read(id_dest->addr, 2);
   cpu.idtr.base  = vaddr_read(id_dest->addr + 2, 4);
   printf("DEBUG: LIDT loaded. IDT Base=0x%08x, Limit=0x%04x\n", cpu.idtr.base, cpu.idtr.limit);
@@ -55,7 +55,7 @@ return;
     print_asm("int %s", id_dest->str);
 }
 
-make_EHelper(iret) {return;
+make_EHelper(iret) {
   rtl_pop(&cpu.eip);
   rtl_pop(&cpu.eflags.val);
   print_asm("iret");
@@ -65,13 +65,16 @@ uint32_t pio_read(ioaddr_t, int);
 void pio_write(ioaddr_t, int, uint32_t);
 
 make_EHelper(in) {
-    t0 = pio_read(id_src->val, id_dest->width);
-    operand_write(id_dest, &t0);
-    print_asm_template2(in);
+  t0 = pio_read(id_src->val, id_dest->width);
+  operand_write(id_dest, &t0);
+  if (id_src->val == 0x60 || id_src->val == 0x64) {
+  }
+  
+  print_asm_template2(in);
 }
 
-make_EHelper(out) {return;
-  pio_write(id_src->val, id_dest->width, id_dest->val);
+make_EHelper(out) {
+  pio_write(id_dest->val, id_dest->width, id_src->val);
 
   print_asm_template2(out);
 #ifdef DIFF_TEST
